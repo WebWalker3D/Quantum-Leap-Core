@@ -1,0 +1,26 @@
+{
+  "statuses": [
+    "answer",
+    "diagnose",
+    "recommend",
+    "need_evidence",
+    "out_of_scope"
+  ],
+  "checks": [
+    "inventory",
+    "core_status",
+    "core_doctor",
+    "installer_plan",
+    "qlstatus",
+    "qlping",
+    "qcs_fetch",
+    "service_status",
+    "service_logs",
+    "verify_pins",
+    "inspect_disk",
+    "inspect_path",
+    "verify_receipts",
+    "consult_docs",
+    "compare_benchmarks"
+  ]
+}
