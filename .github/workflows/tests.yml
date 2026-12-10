@@ -35,3 +35,57 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           python -c "import os, qcs, quantum_leap; assert os.geteuid() != 0"
+
+      - name: Installer smoke test (real clean installations)
+        if: matrix.python == '3.12'
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$work/config"
+          bash install.sh --non-interactive --components none --prefix "$work/core only" --state-dir "$work/core state" --calibration off
+          "$work/core only/bin/qlcore" doctor
+          "$work/core only/bin/python" -c 'import importlib.util; assert importlib.util.find_spec("quantum_leap") is None; assert importlib.util.find_spec("qcs") is None'
+          test ! -e "$work/core state/site"
+          if "$work/core only/bin/qlcore" serve; then exit 1; fi
+          if "$work/core only/bin/qlagent" --interval 300; then exit 1; fi
+          bash install.sh --non-interactive --components tools,agent --prefix "$work/tools runtime" --state-dir "$work/tools state" --ql-home "$work/tools home" --bin-dir "$work/launchers" --agent-interval 600 --services agent --service-mode install --service-prefix smoke-agent --init-tools-identity
+          "$work/launchers/QLKeygen" --version
+          "$work/tools runtime/bin/python" -c 'import importlib.util; assert importlib.util.find_spec("quantum_leap"); assert importlib.util.find_spec("qcs") is None'
+          "$work/tools runtime/bin/qlcore" doctor
+          test -f "$work/config/systemd/user/smoke-agent-agent.service"
+          test ! -e "$work/config/systemd/user/smoke-agent-qcs.service"
+          test ! -e "$work/tools state/site"
+          grep -F -- 'agent --interval 600' "$work/config/systemd/user/smoke-agent-agent.service"
+          (
+            export QL_HOME=original
+            source "$work/tools runtime/bin/activate"
+            test "$QL_HOME" = "$work/tools home"
+            deactivate
+            test "$QL_HOME" = original
+          )
+          (
+            unset QL_HOME
+            source "$work/tools runtime/bin/activate"
+            test "$QL_HOME" = "$work/tools home"
+            deactivate
+            test -z "$(printenv QL_HOME || true)"
+          )
+          port="$(python -c 'import socket; s=socket.socket(socket.AF_INET6,socket.SOCK_DGRAM); s.bind(("::1",0)); print(s.getsockname()[1])')"
+          bash install.sh --non-interactive --components qcs --prefix "$work/qcs runtime" --state-dir "$work/qcs state" --ql-home "$work/qcs home" --qcs-bind ::1 --qcs-port "$port" --qcs-timeout 15 --qcs-max-body 65536 --skip-calibration --services qcs --service-mode install --service-prefix smoke-qcs
+          "$work/qcs runtime/bin/qlcore" doctor
+          test ! -e "$work/qcs state/profile.json"
+          test -f "$work/config/systemd/user/smoke-qcs-qcs.service"
+          test ! -e "$work/config/systemd/user/smoke-qcs-agent.service"
+          "$work/qcs runtime/bin/qlcore" serve > "$work/serve.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; rm -rf "$work"' EXIT
+          for i in $(seq 1 50); do
+            if grep -q listening "$work/serve.log"; then break; fi
+            sleep .1
+          done
+          grep -q listening "$work/serve.log"
+          "$work/qcs runtime/bin/qlcore" fetch / > "$work/dashboard.html"
+          grep -F 'Quantum Leap Core' "$work/dashboard.html"
+          "$work/qcs runtime/bin/qlcore" tune
+          "$work/qcs runtime/bin/qlcore" fetch / > "$work/dashboard.html"
+          grep -F 'effective_probe_buffer' "$work/dashboard.html"

@@ -116,3 +116,91 @@ class IntegrationTests(unittest.TestCase):
                     except subprocess.TimeoutExpired:
                         server.kill()
                         server.communicate()
+# SPDX-License-Identifier: CPAL-1.0
+# The contents of this file are subject to the Common Public Attribution License
+# Version 1.0; you may not use this file except in compliance with the License.
+# Obtain a copy at https://opensource.org/license/CPAL-1.0. Software is
+# distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY KIND.
+# The Original Code is Quantum Leap Core. The Original Developer is the Initial
+# Developer. The Initial Developer is Blaine Bouvier.
+# Copyright (c) 2026 Blaine Bouvier. All Rights Reserved.
+# Contributor: none designated in this notice.
+
+
+from qlcore import installer
+
+
+class InstallerTests(unittest.TestCase):
+    def plan(self, *args):
+        return installer.make_plan(installer.parser().parse_args(args))
+
+    def test_default_and_components(self):
+        self.assertEqual(self.plan()["components"], ["agent", "qcs", "tools"])
+        self.assertEqual(self.plan("--components", "none")["components"], [])
+        self.assertEqual(self.plan("--components", "qcs")["components"], ["qcs", "tools"])
+        self.assertEqual(self.plan("--skip-qcs", "--skip-tools")["components"], ["agent"])
+        self.assertFalse(self.plan("--components", "tools")["initial_calibration"])
+        self.assertTrue(self.plan("--components", "agent")["initial_calibration"])
+        self.assertFalse(self.plan("--skip-calibration")["initial_calibration"])
+
+    def test_invalid_dependencies_and_bounds(self):
+        for args in (["--skip-tools"], ["--skip-qcs", "--services", "qcs"],
+                     ["--agent-interval", "299"], ["--qcs-port", "80"],
+                     ["--qcs-bind", "0.0.0.0"], ["--service-prefix", "../bad"],
+                     ["--prefix", "/tmp/example", "--state-dir", "/tmp/example/state"],
+                     ["--init-tools-identity", "--components", "none"],
+                     ["--no-pip-cache", "--pip-cache-dir", "/tmp/cache"]):
+            with self.subTest(args=args):
+                with self.assertRaises((ValueError, SystemExit)):
+                    self.plan(*args)
+
+    def test_custom_plan(self):
+        p = self.plan("--prefix", "/tmp/core runtime", "--state-dir", "/tmp/core state",
+                      "--ql-home", "/tmp/ql home", "--bin-dir", "/tmp/core bin",
+                      "--qcs-port", "49501", "--qcs-bind", "::1",
+                      "--qcs-timeout", "15", "--qcs-max-body", "65536",
+                      "--agent-interval", "600", "--services", "qcs",
+                      "--service-mode", "install", "--service-prefix", "lab")
+        self.assertEqual(p["qcs_port"], 49501)
+        self.assertEqual(p["services"], ["qcs"])
+        self.assertEqual(p["state_dir"], "/tmp/core state")
+        self.assertEqual(p["qcs_bind"], "::1")
+        self.assertEqual(p["service_prefix"], "lab")
+        self.assertEqual(p["agent_interval"], 600)
+
+    def test_dry_run_has_no_side_effect(self):
+        with tempfile.TemporaryDirectory() as d:
+            prefix, state = Path(d) / "runtime", Path(d) / "state"
+            proc = subprocess.run([sys.executable, "-m", "qlcore.installer", "--dry-run",
+                                   "--prefix", str(prefix), "--state-dir", str(state),
+                                   "--components", "none"], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(json.loads(proc.stdout)["components"], [])
+            self.assertFalse(prefix.exists())
+            self.assertFalse(state.exists())
+
+    def test_agent_service_install_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "state"
+            root.mkdir(mode=0o700)
+            with patch.dict(os.environ, {"XDG_CONFIG_HOME": d}), \
+                 patch.object(core, "components", return_value={"agent"}), \
+                 patch.object(core.subprocess, "run") as runner:
+                core.services(root, selection="agent", action="install", prefix="lab", interval=600)
+                runner.assert_not_called()
+                directory = Path(d) / "systemd/user"
+                unit = (directory / "lab-agent.service").read_text()
+                self.assertIn("agent --interval 600", unit)
+                self.assertFalse((directory / "lab-qcs.service").exists())
+                with self.assertRaises(ValueError):
+                    core.services(root, selection="qcs", action="install", prefix="lab")
+                with self.assertRaises(ValueError):
+                    core.services(root, selection="agent", action="install", prefix="lab", interval=900)
+
+    def test_no_dashboard_when_qcs_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            with patch.object(core, "components", return_value={"agent"}):
+                report = core.tune(root)
+            self.assertIn("diagnostics only", report["applies_to"])
+            self.assertFalse((root / "site").exists())

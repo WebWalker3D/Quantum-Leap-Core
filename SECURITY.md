@@ -1,12 +1,12 @@
 # Security and trust boundaries
 
-Quantum Leap Core 0.1 is experimental, not independently audited, and does
+Quantum Leap Core 0.2 is experimental, not independently audited, and does
 not claim production or Internet-facing security.
 
 Core runs as the installing user. Treat that UID and its filesystem as trusted.
 Its private state must be owner-only and its parent directories user-controlled.
 The local QCS site is read-only, serves only its generated site root, and
-accepts one pinned client on IPv4 loopback, explicitly using suite 2.
+accepts one pinned client on explicitly configured IPv4 or IPv6 loopback, explicitly using suite 2.
 QCS and the transport retain their own security assumptions.
 
 Core never changes global sysctls, routes, firewalls, NIC configuration,

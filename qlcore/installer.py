@@ -264,11 +264,17 @@ def install(plan, source):
     env = dict(os.environ)
     if plan["ql_home"]:
         env["QL_HOME"] = plan["ql_home"]
-        # Bash activation honors the selected tools home.
-        # Other shells and absolute upstream tool invocations should set QL_HOME
-        # explicitly or use the optional launchers.
-        with (prefix / "bin/activate").open("a") as f:
-            f.write("\n# Quantum Leap Core tools configuration\nexport QL_HOME=" + shlex.quote(plan["ql_home"]) + "\n")
+        # Preserve the previous tools home across activation/deactivation.
+        activate = prefix / "bin/activate"
+        text = activate.read_text()
+        marker = "deactivate () {\n"
+        if marker not in text:
+            raise ValueError("unsupported virtualenv activation layout")
+        restore = "    if [ \"x${_QLCORE_HOME_SAVED:-}\" = \"xyes\" ]; then\n        if [ \"${_QLCORE_HOME_SET:-}\" = \"x\" ]; then\n            export QL_HOME=\"$_QLCORE_OLD_HOME\"\n        else\n            unset QL_HOME\n        fi\n        unset _QLCORE_HOME_SAVED _QLCORE_HOME_SET _QLCORE_OLD_HOME\n    fi\n"
+        text = text.replace(marker, marker + restore, 1)
+        text += "\n" + "# Quantum Leap Core tools configuration\n_QLCORE_HOME_SAVED=yes\n_QLCORE_HOME_SET=${QL_HOME+x}\n_QLCORE_OLD_HOME=${QL_HOME-}\nexport QL_HOME=" + shlex.quote(plan["ql_home"]) + "\n"
+        activate.write_text(text)
+
     core = [python, "-m", "qlcore", "--state", state]
     if "qcs" in selected:
         run([*core, "init", "--skip-calibration"], env=env)
@@ -318,6 +324,8 @@ def main(argv=None):
         print(json.dumps(plan, indent=2, sort_keys=True), flush=True)
         if a.dry_run:
             return 0
+        if sys.version_info < (3, 11):
+            raise ValueError("Python 3.11+ required")
         if not sys.platform.startswith("linux") or os.geteuid() == 0:
             raise ValueError("run as an ordinary user on Linux (no sudo)")
         if interactive and not yes("Proceed with this plan", False):

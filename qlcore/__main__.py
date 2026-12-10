@@ -271,7 +271,7 @@ def initialize(root, port, bind="127.0.0.1", timeout=30, max_body=1048576, calib
             elif path.read_text() != expected:
                 raise ValueError(f"managed configuration changed: {path}; refusing overwrite")
         if not (root / "site/index.html").exists():
-            render(root, {"status": "initialized; run tune to calibrate"})
+            render(root, read_json(root / "profile.json") if (root / "profile.json").exists() else {"status": "initialized; run tune to calibrate"})
     if calibrate and not (root / "profile.json").exists():
         tune(root)
 
@@ -380,7 +380,7 @@ def doctor(root):
     if (key_a.public_key().public_bytes_raw() != pin_a.public_bytes_raw() or
             key_b.public_key().public_bytes_raw() != pin_b.public_bytes_raw()):
         raise ValueError("local trust pin mismatch")
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+    with socket.socket(socket.AF_INET6 if a.bind == "::1" else socket.AF_INET, socket.SOCK_DGRAM) as sock:
         effective = socket_buffer(sock, root)
     return {"core": VERSION, "components": sorted(selected), "quantum_leap": version("quantum-leap-transport"),
             "qcs": version("quantum-content-server"), "suite": 2,
@@ -411,7 +411,7 @@ def services(root, enable=None, selection="all", action=None, prefix=None, inter
         raise ValueError("unsupported service action")
     if "qcs" in chosen and not (root / "server.toml").exists():
         raise ValueError("initialize QCS before installing its service")
-    if shutil.which("systemctl") is None:
+    if action != "install" and shutil.which("systemctl") is None:
         raise ValueError("systemd unavailable; use foreground serve and agent")
     directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "systemd/user"
     base = " ".join(systemd_arg(s) for s in [sys.executable, "-m", "qlcore", "--state", root])
@@ -445,6 +445,14 @@ WantedBy=default.target
         if action == "install":
             return
         subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
+    if action in ("stop", "disable-stop"):
+        for kind, name in zip(sorted(chosen), names):
+            target = directory / name
+            command = "serve" if kind == "qcs" else "agent"
+            if target.is_symlink() or not target.is_file() or not any(
+                    line == f"ExecStart={base} {command}" or line.startswith(f"ExecStart={base} {command} ")
+                    for line in target.read_text().splitlines()):
+                raise ValueError(f"service not owned by this Core runtime/state: {target}")
     flags = {"enable": ["enable"], "start": ["start"], "enable-start": ["enable", "--now"],
              "disable-stop": ["disable", "--now"], "stop": ["stop"]}
     subprocess.run(["systemctl", "--user", *flags[action], *names], check=True)

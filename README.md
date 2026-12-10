@@ -8,13 +8,13 @@ for [Quantum Leap](https://github.com/WebWalker3D/Quantum-Leap) and
 Its purpose is to make the ecosystem usable without manually assembling
 individual packages, identities, configurations and services.
 
-**Status: 0.1.0 development foundation.** Core installs pinned Python runtimes,
+**Status: 0.2.0 configurable deployment foundation.** Core installs pinned Python runtimes,
 provisions a private localhost QCS console, inventories the host, measures
 bounded UDP receive-buffer candidates, and applies the selected buffer to its
 own QCS sockets. General Quantum Leap transport tuning, browser integration,
 signed standalone bundles and system-wide optimization are not implemented.
 
-## What Core installs
+## Available components
 
 | Component | Function |
 |---|---|
@@ -23,6 +23,8 @@ signed standalone bundles and system-wide optimization are not implemented.
 | qlcore | Setup, hardware inventory, calibration, diagnostics, local QCS server and client |
 | QLAgent | Periodic local calibration; qlcore agent / qlagent; optional user service |
 | Local trust | Separate server/client ML-DSA-65 identities, mutually pinned; explicit hybrid suite 2 |
+
+Core is always installed. Tools, QCS and the scheduled agent are selectable. QCS requires the upstream transport package, which includes its CLI tools; the installer reports that dependency rather than pretending it can omit them. The agent implementation is part of Core; skipping it disables the agent command and omits its service/optional launcher. Manual calibration remains available.
 
 Core is an orchestration layer, not a fork of the transport or QCS. The native
 Rust engine and PHP/JS runtime bundles are not part of this Python foundation.
@@ -38,48 +40,154 @@ system-wide kernel tuning is performed.
 git clone https://github.com/WebWalker3D/Quantum-Leap-Core.git
 cd Quantum-Leap-Core
 bash install.sh
-source "${XDG_DATA_HOME:-$HOME/.local/share}/quantum-leap-core/runtime/bin/activate"
+~~~
+
+With a terminal and no arguments, the installer presents an interactive wizard
+for locations, components, QCS settings, agent interval, calibration, user
+services and optional launchers. It prints the complete plan before confirmation.
+Press Enter to keep a default. Ctrl-C cancels before installation.
+In a non-terminal session, no arguments use defaults without prompting. Any
+explicit flags run unattended unless --interactive is supplied.
+
+~~~sh
+bash install.sh --help
+bash install.sh --interactive
+bash install.sh --dry-run --skip-qcs --services agent
+~~~
+
+### Installer options
+
+| Option | Default / behavior |
+|---|---|
+| --prefix / --install-dir PATH | XDG data directory / quantum-leap-core/runtime |
+| --state-dir PATH | XDG state directory / quantum-leap-core |
+| --ql-home PATH | Existing QL_HOME or ~/.config/quantum-leap |
+| --bin-dir PATH | Optional command launchers; none by default; no PATH modifications |
+| --components LIST | tools,qcs,agent; all or none also accepted |
+| --skip-tools / --skip-qcs / --skip-agent | Omit individual components; QCS requires tools |
+| --qcs-bind ADDRESS | 127.0.0.1 or ::1; never a public interface |
+| --qcs-port / --port N | 49444; 1024–65535 |
+| --qcs-timeout SECONDS | 30; 1–300 |
+| --qcs-max-body BYTES | 1048576; 65536–8388608 |
+| --agent-interval SECONDS | 900; 300–86400 |
+| --calibration auto/on/off | auto: initial calibration if QCS or agent selected |
+| --skip-calibration | Skip initial calibration; does not erase an existing profile |
+| --services none/qcs/agent/qcs,agent/all | none; only selected components may have services |
+| --enable-services | Shortcut for all selected services |
+| --service-mode install/enable/start/enable-start | enable-start; install writes units only, enable configures autostart, start starts now, enable-start does both |
+| --service-prefix NAME | qlcore; use distinct prefixes for multiple installations |
+| --init-tools-identity | Optional upstream QL identity creation/reuse; off by default |
+| --pip-cache-dir PATH / --no-pip-cache | Custom cache or disable caching |
+| --interactive / --non-interactive (or --yes) | Explicit wizard or unattended mode |
+| --dry-run | Print validated plan; no filesystem or service changes |
+
+Use the PYTHON environment variable to select the Python 3.11+ interpreter.
+The installer uses that interpreter to create an isolated virtual environment,
+installs only selected upstream packages from pinned revisions in
+[requirements-runtime.txt](requirements-runtime.txt), and runs dependency and
+configuration diagnostics. No source revisions or security options can be
+silently weakened. The plan is saved as qlcore-install.json in the runtime;
+Core commands and user service units automatically use the selected paths,
+port and interval after installation.
+
+### Example installations
+
+**Custom full installation, two background services:**
+
+~~~sh
+bash install.sh --non-interactive \
+  --prefix "$HOME/apps/quantum" \
+  --state-dir "$HOME/.local/state/quantum-lab" \
+  --ql-home "$HOME/.config/quantum-lab-peers" \
+  --bin-dir "$HOME/.local/bin" \
+  --qcs-bind 127.0.0.1 --qcs-port 49500 \
+  --agent-interval 600 \
+  --services qcs,agent --service-prefix quantum-lab
+source "$HOME/apps/quantum/bin/activate"
 qlcore doctor
 qlcore status
-~~~
-
-The installer creates an isolated virtual environment, installs exact upstream
-Git commits in [requirements-runtime.txt](requirements-runtime.txt), provisions
-the local QCS console, calibrates, and runs configuration diagnostics. Source
-revisions and the cryptography version are pinned; this is not yet a complete
-hash-locked, signed offline distribution.
-
-Run in two terminals with the environment activated:
-
-~~~sh
-# Terminal 1: local QCS server
-qlcore serve
-
-# Terminal 2: inspect the verified QLH1 response
 qlcore fetch / > dashboard.html
-# Open dashboard.html in a conventional browser to view a local snapshot.
-qlcore status
 ~~~
 
-For continuous calibration, run qlcore agent in a third terminal, or use the
-optional systemd **user** services:
+**CLI-only installation; no QCS, agent, services or initial probes:**
 
 ~~~sh
-qlcore services --enable
-systemctl --user status qlcore-qcs.service qlcore-agent.service
-journalctl --user -u qlcore-agent.service
-qlcore services --disable
+bash install.sh --non-interactive --components tools --calibration off
 ~~~
 
-To install and start services in one step on a system with a running user
-systemd manager, use **bash install.sh --enable-services**. These units do not
-require root or enable systemd linger. On systems without a user manager, use
-the foreground commands. The installer otherwise leaves both services stopped
-until explicitly started.
+**Agent and tools, no web server, only agent service:**
+
+~~~sh
+bash install.sh --components tools,agent --services agent --agent-interval 1800
+~~~
+
+Without QCS, the agent records diagnostics only; current tuning is not applied
+to upstream QLCP/QLServe sockets.
+
+**Local QCS without an agent service; write QCS unit without enabling it:**
+
+~~~sh
+bash install.sh --components qcs --services qcs --service-mode install
+~~~
+
+QCS automatically selects the required tools package. Use --components none
+for Core only, without any upstream transport or QCS package. Commands for
+unselected components fail explicitly. Core-only installs can still run
+qlcore profile and manual qlcore tune.
+
+Use separate non-overlapping runtime, state, QL home and launcher paths for
+separate installations. Existing runtime directories, conflicting launchers,
+different QCS settings and mismatched service definitions are not overwritten.
+
+### Run and manage the selected components
+
+Activate the default runtime (or your chosen prefix):
+
+~~~sh
+source "${XDG_DATA_HOME:-$HOME/.local/share}/quantum-leap-core/runtime/bin/activate"
+qlcore status
+qlcore doctor
+~~~
+
+Bash activation sets the selected QL_HOME and deactivation restores its previous
+value. Optional launchers also set QL_HOME; if invoking an upstream absolute
+path directly or using a different shell, set QL_HOME explicitly or pass
+--home. Core's runtime manifest supplies its own state path regardless of
+activation. Use --state PATH to override it deliberately.
+
+If QCS and the agent were selected but services not started, run in separate
+terminals:
+
+~~~sh
+qlcore serve
+qlcore agent
+~~~
+
+Retrieve a dashboard snapshot in another terminal: qlcore fetch / > dashboard.html.
+Open the HTML file in a conventional browser.
+
+Manage selected user services independently:
+
+~~~sh
+qlcore services --select qcs --action install
+qlcore services --select qcs --action start
+qlcore services --select agent --action enable-start
+qlcore services --select agent --action stop
+qlcore services --select qcs,agent --action disable-stop
+~~~
+
+The earlier qlcore services --enable / --disable aliases remain supported.
+The default unit names are qlcore-qcs.service and qlcore-agent.service; the
+configured service prefix is persisted. Inspect with systemctl --user status
+and journalctl --user -u UNIT. These units do not require root or enable
+systemd linger. On hosts without a user systemd manager, choose install-only
+or foreground mode. Install-only writes files without starting services.
+The installer does not make QLServe public or auto-enroll a peer; use the
+existing QLServe options and explicit pinned-peer setup for that purpose.
 
 ### Local console
 
-QCS binds UDP **127.0.0.1:49444**, accepts only the generated pinned local
+QCS defaults to UDP **127.0.0.1:49444** (custom loopback bind and port supported), accepts only the generated pinned local
 client, and explicitly selects hybrid X25519 + ML-KEM-768 suite 2. The Core
 server/client wrappers use the actual QCS QLH1 API and Quantum Leap session API.
 There is no conventional HTTP listener and no public web hosting. The upstream
@@ -108,12 +216,11 @@ Replace the documentation address with a reachable authorized peer. Exchange
 public pins independently; configure the peer listener and export permissions
 explicitly as described in the [upstream two-host guide](https://github.com/WebWalker3D/Quantum-Leap/blob/main/docs/TOOLS_6_2.md).
 Core does not automatically enroll peers, open ports, or grant remote writes.
-These tools use their own existing QL_HOME or default configuration; the
-management console has separate identities.
+These tools use the configured QL_HOME when activated or launched through the optional launchers; the management console has separate identities.
 
 ## Host calibration
 
-| Input | 0.1.0 behavior |
+| Input | 0.2.0 behavior |
 |---|---|
 | CPU architecture, available CPUs, NUMA, crypto flags | Inventory only |
 | Total/available memory and filesystem space | Inventory only |
@@ -131,7 +238,7 @@ qlcore status
 qlcore agent --interval 900
 ~~~
 
-Calibration sends no traffic outside loopback and writes a local JSON profile.
+Calibration sends no traffic outside loopback and writes a local JSON profile. QCS uses the selected loopback family; without QCS the agent is diagnostic only.
 It is a reproducible queue-capacity probe, **not** a measurement of WAN
 goodput, remote RTT, congestion fairness, or inference performance. Linux may
 double or cap the requested socket-buffer size; the actual effective value is
@@ -150,14 +257,10 @@ Default state: $XDG_STATE_HOME/quantum-leap-core (fallback
 The state directory is owner-only. Private identities and pins live under
 identities/; server/client TOML files, scope and port are preserved on
 reinitialization. profile.json is diagnostic/calibration state. Only site/
-is served. Use qlcore --state /private/path consistently for an isolated
-development instance and init --port 49500 for a new port.
+is served. The installed runtime automatically selects its saved state; use qlcore --state /private/path for an explicit override. Choose QCS bind, port and settings during installation or init on a fresh state directory.
 Existing settings and mismatched identities are not silently overwritten.
 
-There are no automatic updates. To reinstall, disable user services, stop
-foreground processes, back up private state securely, and move the existing
-runtime directory aside before re-running the installer. Restore the same
-runtime path, run doctor and the live fetch, then reenable services.
+There are no automatic updates. To reinstall, disable and stop the selected user services, stop foreground processes, back up private state securely, and move the existing runtime directory aside before re-running the installer with the original options. Remove only the optional launcher files and service unit files that you created if changing their paths or definitions. Restore the same runtime path, run doctor and the live fetch if QCS is installed, then reenable services.
 Do not delete private state as a routine upgrade step. The installer refuses
 to overwrite an existing runtime; a failed installation may leave an incomplete
 runtime directory to inspect and move aside before retrying.
@@ -171,9 +274,7 @@ python -m pip install -r requirements-runtime.txt .
 python -m unittest discover -s tests -v
 ~~~
 
-Tests cover bounded calibration, atomic profile publication, private state,
-persistent identities, and an actual local QCS transfer over suite 2.
-CI checks installer syntax. No WAN performance claims are made.
+Tests cover installation plans, component dependency rules, custom service units, bounded calibration, atomic publication, private state, persistent identities and actual local QCS transfer over suite 2. CI exercises clean component-selective installations as well as installer syntax. No WAN performance claims are made.
 
 ## Roadmap
 
