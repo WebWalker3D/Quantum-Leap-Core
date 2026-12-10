@@ -25,15 +25,16 @@ import subprocess
 import sys
 import tempfile
 import time
+from .deployment import deployment, components, require, state_default, agent_interval, service_prefix, valid_prefix
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 CANDIDATES = (65536, 131072, 262144, 524288, 1048576)
 BURST = 128
 PACKET = 1200
 
 
 def default_state():
-    return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "quantum-leap-core"
+    return state_default()
 
 
 def private_dir(path):
@@ -131,12 +132,13 @@ def inventory(root):
             "sampled_at_unix": int(time.time())}
 
 
-def probe_buffer(request):
+def probe_buffer(request, bind="127.0.0.1"):
     """Bounded local UDP burst; no external traffic or global sysctl changes."""
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as rx, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as tx:
+    family = socket.AF_INET6 if bind == "::1" else socket.AF_INET
+    with socket.socket(family, socket.SOCK_DGRAM) as rx, socket.socket(family, socket.SOCK_DGRAM) as tx:
         rx.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, request)
         effective = rx.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
-        rx.bind(("127.0.0.1", 0))
+        rx.bind((bind, 0))
         rx.setblocking(False)
         tx.settimeout(0.25)
         tx.connect(rx.getsockname())
@@ -180,10 +182,12 @@ small{color:#9bb2c9}</style></head><body><h1>Quantum Leap Core</h1>
 def tune(root):
     with lock(root):
         hardware = inventory(root)
+        settings = read_json(root / "settings.json") if (root / "settings.json").exists() else {}
+        bind = settings.get("bind", "127.0.0.1")
         rows, errors = [], []
         for request in CANDIDATES:
             try:
-                trials = [probe_buffer(request) for _ in range(3)]
+                trials = [probe_buffer(request, bind) for _ in range(3)]
                 rows.append({"requested_bytes": request,
                              "effective_bytes": min(t["effective_bytes"] for t in trials),
                              "worst_received": min(t["received"] for t in trials),
@@ -196,10 +200,11 @@ def tune(root):
                   "receive_buffer_request": winner["requested_bytes"],
                   "effective_probe_buffer": winner["effective_bytes"],
                   "worst_received": winner["worst_received"], "candidates": rows,
-                  "probe_errors": errors, "applies_to": "Core QCS socket, between associations",
+                  "probe_errors": errors, "applies_to": "Core QCS socket, between associations" if (root / "server.toml").exists() and "qcs" in components() else "diagnostics only; no Core QCS configured",
                   "sampled_at_unix": int(time.time()), "hardware": hardware}
         json_write(root / "profile.json", result)
-        render(root, result)
+        if (root / "server.toml").exists() and "qcs" in components():
+            render(root, result)
         return result
 
 
@@ -221,24 +226,27 @@ def key_pair(root, stem):
         raise ValueError("local identity and pin mismatch; refusing replacement")
 
 
-def config_text(port, scope, client):
+def config_text(port, scope, client, bind="127.0.0.1", timeout=30, max_body=1048576):
     role, peer = ("client", "server") if client else ("server", "client")
     return f'''[server]
 root = "site"
 identity = "identities/{role}.key"
 peer = "identities/{peer}.pub"
-bind = "127.0.0.1"
+bind = "{bind}"
 port = {port}
 authority = "localhost:{port}"
 service = "qlcore/dashboard/v1"
 scope_id = "{scope}"
 index = ["index.html"]
-max_body_bytes = 1048576
-timeout_seconds = 30
+max_body_bytes = {max_body}
+timeout_seconds = {timeout}
 '''
 
 
-def initialize(root, port):
+def initialize(root, port, bind="127.0.0.1", timeout=30, max_body=1048576, calibrate=True):
+    require("qcs")
+    if bind not in ("127.0.0.1", "::1") or not 1 <= timeout <= 300 or not 65536 <= max_body <= 8388608:
+        raise ValueError("invalid loopback QCS configuration")
     if not 1024 <= port <= 65535:
         raise ValueError("choose an unprivileged port (1024–65535)")
     with lock(root):
@@ -246,10 +254,10 @@ def initialize(root, port):
         private_dir(root / "site")
         settings = root / "settings.json"
         if not settings.exists():
-            json_write(settings, {"port": port, "scope": secrets.token_hex(32)})
+            json_write(settings, {"port": port, "scope": secrets.token_hex(32), "bind": bind, "timeout": timeout, "max_body": max_body})
         saved = read_json(settings)
-        if saved["port"] != port:
-            raise ValueError("existing local port differs; keep the original installation port")
+        if (saved["port"], saved.get("bind", "127.0.0.1"), saved.get("timeout", 30), saved.get("max_body", 1048576)) != (port, bind, timeout, max_body):
+            raise ValueError("existing QCS settings differ; use original settings or a separate state directory")
         scope = saved["scope"]
         if not isinstance(scope, str) or len(bytes.fromhex(scope)) != 32:
             raise ValueError("invalid local scope")
@@ -257,25 +265,26 @@ def initialize(root, port):
         key_pair(ids, "client")
         for role in ("server", "client"):
             path = root / (role + ".toml")
-            expected = config_text(port, scope, role == "client")
+            expected = config_text(port, scope, role == "client", bind, timeout, max_body)
             if not path.exists():
                 atomic_write(path, expected)
             elif path.read_text() != expected:
                 raise ValueError(f"managed configuration changed: {path}; refusing overwrite")
         if not (root / "site/index.html").exists():
             render(root, {"status": "initialized; run tune to calibrate"})
-    if not (root / "profile.json").exists():
+    if calibrate and not (root / "profile.json").exists():
         tune(root)
 
 
 def load_local(root, role):
+    require("qcs")
     from qcs.config import load
     settings = read_json(root / "settings.json")
-    expected = config_text(settings["port"], settings["scope"], role == "client")
+    expected = config_text(settings["port"], settings["scope"], role == "client", settings.get("bind", "127.0.0.1"), settings.get("timeout", 30), settings.get("max_body", 1048576))
     if (root / (role + ".toml")).read_text() != expected:
         raise ValueError("managed config has been modified")
     cfg = load(root / (role + ".toml"))
-    if cfg.bind != "127.0.0.1" or cfg.root != (root / "site").resolve():
+    if cfg.bind not in ("127.0.0.1", "::1") or cfg.root != (root / "site").resolve():
         raise ValueError("management console is loopback-only")
     if cfg.php_cgi or cfg.cgi_dir:
         raise ValueError("dynamic handlers are disabled for the management console")
@@ -310,7 +319,7 @@ def serve(root):
     key, peer = transport(cfg)
     handlers = Handlers(Site(cfg.root, cfg.index, cfg.profile.max_body),
                         php_cgi=None, cgi_dir=None, authority=cfg.profile.authority)
-    with carriers.udp(socket.AF_INET) as sock:
+    with carriers.udp(socket.AF_INET6 if cfg.bind == "::1" else socket.AF_INET) as sock:
         socket_buffer(sock, root)
         sock.bind((cfg.bind, cfg.port))
         print(json.dumps({"listening": [cfg.bind, cfg.port], "suite": 2,
@@ -332,10 +341,10 @@ def fetch(root, path):
     from qcs.client import fetch as request
     cfg = load_local(root, "client")
     key, peer = transport(cfg)
-    with carriers.udp(socket.AF_INET) as sock:
+    with carriers.udp(socket.AF_INET6 if cfg.bind == "::1" else socket.AF_INET) as sock:
         socket_buffer(sock, root)
-        sock.bind(("127.0.0.1", 0))
-        with session.connect(sock, ("127.0.0.1", cfg.port), key, peer, 30, suite=2) as conn:
+        sock.bind((cfg.bind, 0))
+        with session.connect(sock, (cfg.bind, cfg.port), key, peer, 30, suite=2) as conn:
             code, headers, data = request(conn, cfg.profile, path, timeout=cfg.timeout)
             try:
                 conn.close()
@@ -347,6 +356,7 @@ def fetch(root, path):
 
 
 def agent(root, interval):
+    require("agent")
     if not 300 <= interval <= 86400:
         raise ValueError("interval must be 300–86400 seconds")
     while True:
@@ -359,6 +369,11 @@ def agent(root, interval):
 
 def doctor(root):
     from importlib.metadata import version
+    selected = components()
+    if "qcs" not in selected:
+        return {"core": VERSION, "components": sorted(selected), "config": "valid",
+                "quantum_leap": version("quantum-leap-transport") if "tools" in selected else None,
+                "qcs": None, "live_service_checked": False}
     a, b = load_local(root, "server"), load_local(root, "client")
     key_a, pin_b = transport(a)
     key_b, pin_a = transport(b)
@@ -367,7 +382,7 @@ def doctor(root):
         raise ValueError("local trust pin mismatch")
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         effective = socket_buffer(sock, root)
-    return {"core": VERSION, "quantum_leap": version("quantum-leap-transport"),
+    return {"core": VERSION, "components": sorted(selected), "quantum_leap": version("quantum-leap-transport"),
             "qcs": version("quantum-content-server"), "suite": 2,
             "config": "valid", "local_identity_pins": "match",
             "effective_receive_buffer_bytes": effective, "port": a.port,
@@ -382,19 +397,31 @@ def systemd_arg(value):
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%").replace("$", "$$") + '"'
 
 
-def services(root, enable):
-    if not (root / "settings.json").exists():
-        raise ValueError("initialize Core before installing services")
+def services(root, enable=None, selection="all", action=None, prefix=None, interval=None):
+    available = components() & {"qcs", "agent"}
+    chosen = available if selection == "all" else set(selection.split(","))
+    if not chosen or not chosen <= available:
+        raise ValueError("select installed services (qcs, agent, all)")
+    prefix = valid_prefix(prefix or service_prefix())
+    interval = agent_interval() if interval is None else interval
+    if not 300 <= interval <= 86400:
+        raise ValueError("agent interval must be 300–86400 seconds")
+    action = action or ("enable-start" if enable else "disable-stop")
+    if action not in ("install", "enable", "start", "enable-start", "disable-stop", "stop"):
+        raise ValueError("unsupported service action")
+    if "qcs" in chosen and not (root / "server.toml").exists():
+        raise ValueError("initialize QCS before installing its service")
     if shutil.which("systemctl") is None:
         raise ValueError("systemd unavailable; use foreground serve and agent")
-    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    directory = config / "systemd/user"
-    directory.mkdir(parents=True, exist_ok=True)
+    directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "systemd/user"
     base = " ".join(systemd_arg(s) for s in [sys.executable, "-m", "qlcore", "--state", root])
-    names = ("qlcore-qcs.service", "qlcore-agent.service")
-    if enable:
+    names = [f"{prefix}-{name}.service" for name in sorted(chosen)]
+    if action in ("install", "enable", "start", "enable-start"):
+        directory.mkdir(parents=True, exist_ok=True)
         pending = []
-        for name, cmd, desc in zip(names, ("serve", "agent"), ("Quantum Leap local content server", "Quantum Leap local calibration agent")):
+        for kind in sorted(chosen):
+            cmd = "serve" if kind == "qcs" else f"agent --interval {interval}"
+            desc = "Quantum Leap local content server" if kind == "qcs" else "Quantum Leap local calibration agent"
             text = f"""[Unit]
 Description={desc}
 
@@ -409,16 +436,18 @@ UMask=0077
 [Install]
 WantedBy=default.target
 """
-            target = directory / name
-            if target.exists() and target.read_text() != text:
+            target = directory / f"{prefix}-{kind}.service"
+            if target.is_symlink() or (target.exists() and target.read_text() != text):
                 raise ValueError(f"existing service differs: {target}; refusing overwrite")
             pending.append((target, text))
         for target, text in pending:
             atomic_write(target, text, 0o644)
+        if action == "install":
+            return
         subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
-        subprocess.run(["systemctl", "--user", "enable", "--now", *names], check=True)
-    else:
-        subprocess.run(["systemctl", "--user", "disable", "--now", *names], check=True)
+    flags = {"enable": ["enable"], "start": ["start"], "enable-start": ["enable", "--now"],
+             "disable-stop": ["disable", "--now"], "stop": ["stop"]}
+    subprocess.run(["systemctl", "--user", *flags[action], *names], check=True)
 
 
 def main(argv=None):
@@ -427,43 +456,57 @@ def main(argv=None):
     p.add_argument("--state", type=Path, default=default_state())
     sub = p.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="provision private local identities and configuration")
-    init.add_argument("--port", type=int, default=49444)
+    init.add_argument("--port", type=int, default=None)
+    init.add_argument("--bind", choices=["127.0.0.1", "::1"], default=None)
+    init.add_argument("--timeout", type=int, default=None)
+    init.add_argument("--max-body", type=int, default=None)
+    init.add_argument("--skip-calibration", action="store_true")
     for name in ("profile", "tune", "status", "doctor", "serve"):
         sub.add_parser(name)
     get = sub.add_parser("fetch")
     get.add_argument("path", nargs="?", default="/")
     a = sub.add_parser("agent")
-    a.add_argument("--interval", type=int, default=900)
+    a.add_argument("--interval", type=int, default=agent_interval())
     service = sub.add_parser("services")
     toggle = service.add_mutually_exclusive_group(required=True)
     toggle.add_argument("--enable", action="store_true")
     toggle.add_argument("--disable", action="store_true")
+    toggle.add_argument("--action", choices=["install", "enable", "start", "enable-start", "disable-stop", "stop"])
+    service.add_argument("--select", default="all", help="qcs, agent, qcs,agent or all")
+    service.add_argument("--prefix", default=None)
+    service.add_argument("--interval", type=int, default=None)
     args = p.parse_args(argv)
     try:
         root = state_path(args.state)
         cmd = args.command
         if cmd == "init":
-            initialize(root, args.port)
+            d = deployment()
+            initialize(root, args.port if args.port is not None else d.get("qcs_port", 49444),
+                       args.bind or d.get("qcs_bind", "127.0.0.1"),
+                       args.timeout if args.timeout is not None else d.get("qcs_timeout", 30),
+                       args.max_body if args.max_body is not None else d.get("qcs_max_body", 1048576),
+                       calibrate=not args.skip_calibration)
             print(root)
         elif cmd == "profile":
             print(json.dumps(inventory(root), indent=2, sort_keys=True))
         elif cmd in ("tune", "agent"):
-            if not (root / "settings.json").exists():
-                raise ValueError("initialize Core first")
             if cmd == "tune":
                 print(json.dumps(tune(root), indent=2, sort_keys=True))
             else:
                 agent(root, args.interval)
         elif cmd == "status":
-            print(json.dumps(read_json(root / "profile.json"), indent=2, sort_keys=True))
+            report = read_json(root / "profile.json") if (root / "profile.json").exists() else {"calibration": "not run"}
+            print(json.dumps({**report, "installation": deployment(), "components": sorted(components())}, indent=2, sort_keys=True))
         elif cmd == "doctor":
             print(json.dumps(doctor(root), indent=2, sort_keys=True))
         elif cmd == "serve":
+            require("qcs")
             serve(root)
         elif cmd == "fetch":
+            require("qcs")
             return fetch(root, args.path)
         elif cmd == "services":
-            services(root, args.enable)
+            services(root, args.enable, args.select, args.action, args.prefix, args.interval)
     except KeyboardInterrupt:
         return 130
     except (OSError, ValueError, RuntimeError, ImportError, KeyError, subprocess.CalledProcessError) as exc:
@@ -475,7 +518,7 @@ def main(argv=None):
 def agent_entry():
     p = argparse.ArgumentParser(prog="qlagent")
     p.add_argument("--state", type=Path, default=default_state())
-    p.add_argument("--interval", type=int, default=900)
+    p.add_argument("--interval", type=int, default=agent_interval())
     args = p.parse_args()
     return main(["--state", str(args.state), "agent", "--interval", str(args.interval)])
 

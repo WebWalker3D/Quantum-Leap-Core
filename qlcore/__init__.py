@@ -8,4 +8,4 @@
 # Copyright (c) 2026 Blaine Bouvier. All Rights Reserved.
 # Contributor: none designated in this notice.
 """Quantum Leap Core."""
-__version__ = "0.1.0"
+__version__ = "0.2.0"
