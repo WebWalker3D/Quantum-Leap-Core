@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: CPAL-1.0
+# The contents of this file are subject to the Common Public Attribution License
+# Version 1.0; you may not use this file except in compliance with the License.
+# Obtain a copy at https://opensource.org/license/CPAL-1.0. Software is
+# distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY KIND.
+# The Original Code is Quantum Leap Core. The Original Developer is the Initial
+# Developer. The Initial Developer is Blaine Bouvier.
+# Copyright (c) 2026 Blaine Bouvier. All Rights Reserved.
+# Contributor: none designated in this notice.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantum-leap-core"
+version = "0.1.0"
+description = "Local Quantum Leap distribution, QCS management and host calibration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "CPAL-1.0"
+authors = [{name = "Blaine Bouvier"}]
+dependencies = []
+classifiers = ["Development Status :: 2 - Pre-Alpha", "Operating System :: POSIX :: Linux"]
+
+[project.scripts]
+qlcore = "qlcore.__main__:main"
+qlagent = "qlcore.__main__:agent_entry"
+
+[tool.setuptools]
+packages = ["qlcore"]

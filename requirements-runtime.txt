@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: CPAL-1.0
+# The contents of this file are subject to the Common Public Attribution License
+# Version 1.0; you may not use this file except in compliance with the License.
+# Obtain a copy at https://opensource.org/license/CPAL-1.0. Software is
+# distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY KIND.
+# The Original Code is Quantum Leap Core. The Original Developer is the Initial
+# Developer. The Initial Developer is Blaine Bouvier.
+# Copyright (c) 2026 Blaine Bouvier. All Rights Reserved.
+# Contributor: none designated in this notice.
+# Pinned upstream snapshots; no moving main branch.
+cryptography==51.0.1
+quantum-leap-transport @ git+https://github.com/WebWalker3D/Quantum-Leap.git@151ffb7e9549465cb1704d0283c59fc696da2432
+quantum-content-server @ git+https://github.com/WebWalker3D/QLHttp-Server.git@c3838ea62d0f3642cfe9ff73e8a21f2b417abe12
