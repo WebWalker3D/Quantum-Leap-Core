@@ -276,6 +276,10 @@ python -m unittest discover -s tests -v
 
 Tests cover installation plans, component dependency rules, custom service units, bounded calibration, atomic publication, private state, persistent identities and actual local QCS transfer over suite 2. CI exercises clean component-selective installations as well as installer syntax. No WAN performance claims are made.
 
+## QLAgent specialist model
+
+See the [Qwen3-1.7B specialist curriculum](training/README.md). The deterministic calibration service remains separate. No trained model is bundled yet.
+
 ## Roadmap
 
 1. Qualify clean Linux x86-64 and ARM64 hosts; package verified, self-contained,
