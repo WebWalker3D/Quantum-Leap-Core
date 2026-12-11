@@ -1,0 +1,6 @@
+# Install the appropriate CUDA-enabled torch build separately; CPU CI pins torch 2.10.0.
+-r requirements-tokenizer.txt
+transformers==4.57.6
+peft==0.18.1
+accelerate==1.12.0
+safetensors==0.7.0
