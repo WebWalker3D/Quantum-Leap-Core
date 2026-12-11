@@ -9,3 +9,7 @@ dist/
 *.pub
 profile.json
 settings.json
+
+runs/
+*.safetensors
+*.gguf

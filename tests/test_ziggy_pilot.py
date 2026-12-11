@@ -217,6 +217,25 @@ class TinyQwenTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "checksum"):
                 pilot.read_checkpoint(ck, config)
 
+    @unittest.skipUnless(os.environ.get("ZIGGY_TOKENIZER_DIR"), "requires pinned tokenizer assets")
+    def test_real_template_generation_tiny_qwen(self):
+        from transformers import Qwen3Config, Qwen3ForCausalLM
+        from training.tokenization import QwenTokenizer
+        tokenizer = QwenTokenizer(os.environ["ZIGGY_TOKENIZER_DIR"], local_files_only=True)
+        config = Qwen3Config(vocab_size=151936, hidden_size=16, intermediate_size=32,
+                             num_hidden_layers=1, num_attention_heads=4,
+                             num_key_value_heads=2, head_dim=4, max_position_embeddings=4096,
+                             pad_token_id=pilot.PAD, eos_token_id=pilot.EOS)
+        config._attn_implementation = "eager"
+        base = Qwen3ForCausalLM(config)
+        model = pilot.add_adapter(base, rank=2, alpha=4, dropout=0)
+        case = evaluate.cases("dev")[0]
+        result = list(evaluate.generate_rows(model, tokenizer, [case], "cpu", 3))
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["id"], case["id"])
+        self.assertEqual(result[0]["prompt_sha256"], prepare.digest(prepare.messages(case, False)))
+        self.assertLessEqual(result[0]["generated_tokens"], 3)
+
     def test_loss_learns_tiny_fixture(self):
         import torch
         model = self.model()
