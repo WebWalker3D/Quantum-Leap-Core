@@ -1,0 +1,14 @@
+{
+  "name": "ziggy-budgeted-pilot-v1",
+  "default_budget_tokens": 131072,
+  "max_sequence_tokens": 4096,
+  "max_per_family": 3,
+  "minimum_design_cases": 10,
+  "minimum_difficulty_3_cases": 12,
+  "minimum_rea_cases": 32,
+  "minimum_rea_tool_requests": 16,
+  "minimum_per_topic": 1,
+  "batch_size_for_padding_report": 4,
+  "seed": 1729,
+  "policy": "Deterministic coverage-per-token heuristic, not a learned or empirically optimal selector. Hard floors protect design, complex reasoning, every topic and every available example kind from a shortest-answer bias. Score diminishing returns on concepts and scenario families. Apply family repetition caps only after distinct concepts and mandatory coverage are represented; report exceptions. Fail if selection cannot satisfy mandatory coverage; report uncovered concepts and excluded rows. Use only development results to choose future focus concepts, never challenge answers."
+}

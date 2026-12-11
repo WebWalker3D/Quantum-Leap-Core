@@ -1,0 +1,72 @@
+{
+  "name": "Ziggy QL-specific REA investigation curriculum",
+  "rea_repository": "https://github.com/morluto/rea",
+  "rea_revision": "6708132bc00a81f2a297bfe48a2b9da926995577",
+  "rea_version": "7.0.0",
+  "status": "authored reviewed teaching scenarios; not executed provider traces or trained-model results",
+  "counts": {
+    "train": 56,
+    "train_families": 14,
+    "tool_requests": 24,
+    "dev": 6,
+    "dev_families": 6,
+    "challenge": 8,
+    "challenge_families": 8
+  },
+  "review_scope": [
+    "QL-only troubleshooting, build provenance, implementation reasoning and proposal verification; no general reverse-engineering corpus.",
+    "Every observation and run handle is explicitly labeled a simulated teaching fixture; no model or REA provider run is claimed.",
+    "Tool outputs stay evidence, not authority. One supported read-only broker request per tool-request target.",
+    "Four decisions per training family retain the same family across phases, so variants cannot leak across splits.",
+    "Use static readers or matching source/tests before deep decompilation when they answer the question more cheaply.",
+    "Bind binary evidence to artifact identity, provider/profile and coverage. Reuse saved broker run artifacts with bounded byte paging.",
+    "Separate metadata absence from negative findings, compile-time hardening from exploitability, declaration from runtime resolution, and proposals from executed improvements.",
+    "Different public development/challenge scenario families combine mechanisms and use behavior-based rubrics. They are public, not a sealed qualification set."
+  ],
+  "source_ids": [
+    "core",
+    "file7",
+    "hybrid",
+    "qcs",
+    "rea_cli",
+    "rea_contracts",
+    "rea_elf_deps",
+    "rea_failures",
+    "rea_hardening",
+    "rea_limits",
+    "rea_rust",
+    "security",
+    "session",
+    "tools"
+  ],
+  "broker_contract": {
+    "outer_tool": {
+      "name": "rea",
+      "request": "flat allowlisted request"
+    },
+    "target": "relative to configured analysis root; no URLs, absolute paths, traversal or shell arguments",
+    "continuation": "evidence_read uses trusted broker run_id/file/offset/limit, not invented persistent MCP sessions",
+    "side_effects": "No target execution, attach, mutation, arbitrary shell, network retrieval or automatic software installation in these targets"
+  },
+  "limitations": [
+    "No actual REA provider, source patch, command repair or performance result was executed for these fixtures.",
+    "Authored examples alone cannot establish that Ziggy can operate REA or solve unseen engineering problems.",
+    "Upstream REA can support broader operations/options than this deliberately bounded Core broker; training must not invent those options in broker requests.",
+    "Source spans support the factual contracts used in scenario design; they do not prove the hypothetical observations occurred."
+  ],
+  "trajectory_contract": {
+    "grouping": "14 four-step investigations; trajectory_id equals family, trajectory_step runs 1..4, trajectory_length=4",
+    "selection": "Select complete investigation groups atomically; each individual model input remains self-contained.",
+    "token_efficiency": "One short simulation marker per prompt; supporting provenance and review limitations stay in metadata rather than repeated target answers."
+  },
+  "validation": {
+    "request_schema": "24 of 24 targets passed qlcore.rea.validate_request without target execution",
+    "source_spans": "All cited source IDs exist and source-span bounds fit the exact pinned source-lock line counts.",
+    "split_integrity": "70 IDs/prompts unique; each investigation family belongs to one split; evaluation rows have no response target."
+  },
+  "dataset_sha256": {
+    "train": "d70911e2703f0509c2bec38358022397d1376a20c78508fa7219c0d53e2427be",
+    "dev": "ba8a469ff1c3501bfd55565c523f44657bf118670681e58508d285162633b372",
+    "challenge": "f8545888c9cad6f14fd70cf29c4fa08eaec1285d2243c92fe1db7e2941b7edac"
+  }
+}

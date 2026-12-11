@@ -4,7 +4,8 @@
     "diagnose",
     "recommend",
     "need_evidence",
-    "out_of_scope"
+    "out_of_scope",
+    "tool_request"
   ],
   "checks": [
     "inventory",
@@ -22,5 +23,10 @@
     "verify_receipts",
     "consult_docs",
     "compare_benchmarks"
-  ]
+  ],
+  "tool_request": {
+    "tool": "rea",
+    "shape": "status=tool_request, checks=[], answer, tool={name:rea, request:{action,purpose,...}}",
+    "validation": "qlcore.rea.validate_request; runtime additionally checks configured paths, provider availability, authority and budgets"
+  }
 }

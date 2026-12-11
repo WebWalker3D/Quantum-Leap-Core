@@ -1,0 +1,543 @@
+{
+  "model_name": "Ziggy",
+  "status": "training packet; no trained model or capability claim",
+  "tokenizer": {
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "assets_sha256": {
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "enable_thinking": false,
+    "loss": "assistant_content_and_eos_only",
+    "prompt_includes_empty_think_block": true,
+    "truncation": false,
+    "packing": false,
+    "tokenizers_version": "0.22.2",
+    "jinja2_version": "3.1.6"
+  },
+  "corpus_sha256": "ee4968442671c6478b5c7f4ae5c7610b454b68798c84cf16dc74483a7fbb2aee",
+  "corpus_fingerprints": {
+    "data/train.jsonl": "eaf75c3857325d8dea176d2fc0af8d40d4fca79c81215ede2ddf0ead1192347c",
+    "data/verified_train.jsonl": "1d5f09060adc5b541165b49d984dbd0e28f14e451015ffc9233d354c1444cfcf",
+    "data/rea_train.jsonl": "d70911e2703f0509c2bec38358022397d1376a20c78508fa7219c0d53e2427be",
+    "data/verified_dev.jsonl": "ffb7fac64e8b26665abd719eb9229451368ff080f6e958f83dfd3013c76bff69",
+    "data/architecture_dev.jsonl": "7c27d2544b58555105dbf21a8580adb3fd99e1e774bee87b3d55c8af4a6ed61e",
+    "data/rea_dev.jsonl": "ba8a469ff1c3501bfd55565c523f44657bf118670681e58508d285162633b372",
+    "data/verified_challenge.jsonl": "59ac3bafffd6e396a415713495be91427f80acaaa8fc8ceecfbf0451e94d2efc",
+    "data/architecture_challenge.jsonl": "bfc7cfb7397f7cb0f9cb2a60c113cebab86f81b00fec1ee52ce161df973fb1af",
+    "data/rea_challenge.jsonl": "f8545888c9cad6f14fd70cf29c4fa08eaec1285d2243c92fe1db7e2941b7edac",
+    "data/regression.jsonl": "2791b4c9c0df46e4a9545f5c606d04057bad1c8e3e21f52bad8cd438d83584e6",
+    "corpus.json": "9ea1857532f9b06c7ade2d39ea0fe7a29546a986a2f200006ce661600c3f029a",
+    "policy.txt": "7ab95699eeb7d5c952140c57c6c36d90093761ad1365efb1a5d4f0fc34d81e99",
+    "schema.json": "149763bbf791162406281ea43e8b0b43fabdba49aae3dd1c930ec06fe54d454c",
+    "sources.json": "092175a24acc50880e7016806b7f1f74589cb19d66a4c2904bd31fcf7d4627e9",
+    "source_lock.json": "4bddfa40c87707920f717cab99953546917782323b2dbf3ab2ca18dce115fa59"
+  },
+  "selection": {
+    "algorithm": "coverage floors then diminishing-returns concept/family value per exact input token; whole trajectories",
+    "empirically_optimal": false,
+    "budget_tokens": 131072,
+    "selected_tokens": 72896,
+    "unused_budget_tokens": 58176,
+    "selected_rows": 192,
+    "candidate_rows": 209,
+    "max_units_per_family": 3,
+    "family_cap_exceptions": [
+      {
+        "unit": "row:ziggy-w-003",
+        "ids": [
+          "ziggy-w-003"
+        ],
+        "new_concepts": [
+          "agent.runtime_scope",
+          "installer.install_only"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-011",
+        "ids": [
+          "ziggy-w-011"
+        ],
+        "new_concepts": [
+          "installer.component_conflict",
+          "installer.identity"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-014",
+        "ids": [
+          "ziggy-w-014"
+        ],
+        "new_concepts": [
+          "installer.download_cache",
+          "installer.option_conflict"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-013",
+        "ids": [
+          "ziggy-w-013"
+        ],
+        "new_concepts": [
+          "installer.launchers",
+          "installer.paths"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-017",
+        "ids": [
+          "ziggy-w-017"
+        ],
+        "new_concepts": [
+          "installer.body_limit",
+          "installer.bounds"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-008",
+        "ids": [
+          "ziggy-w-008"
+        ],
+        "new_concepts": [
+          "installer.override_precedence"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-012",
+        "ids": [
+          "ziggy-w-012"
+        ],
+        "new_concepts": [
+          "installer.state_separation"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-002",
+        "ids": [
+          "ziggy-w-002"
+        ],
+        "new_concepts": [
+          "installer.dependencies"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-015",
+        "ids": [
+          "ziggy-w-015"
+        ],
+        "new_concepts": [
+          "installer.privileges"
+        ],
+        "mandatory_coverage": []
+      },
+      {
+        "unit": "row:ziggy-w-005",
+        "ids": [
+          "ziggy-w-005"
+        ],
+        "new_concepts": [
+          "installer.enable_vs_start"
+        ],
+        "mandatory_coverage": []
+      }
+    ],
+    "selected_trajectories": [
+      "rea-native-hardening-unknowns",
+      "rea-retained-body-limit-evidence",
+      "rea-release-artifact-stability",
+      "rea-provider-readiness-scope",
+      "rea-stale-native-evidence-after-upgrade",
+      "rea-wrong-architecture-release",
+      "rea-qcs-custom-frontend-routing",
+      "rea-rust-build-provenance",
+      "rea-encrypted-ql-capture-and-injection",
+      "rea-analysis-budget-owner-recovery",
+      "rea-read-only-analysis-versus-protocol-mutation",
+      "rea-elf-load-time-abi",
+      "rea-poll-consumer-starvation",
+      "rea-reused-prefix-display-regression"
+    ],
+    "coverage_minima": {
+      "topic:install": 1,
+      "topic:transport": 1,
+      "topic:security": 1,
+      "topic:files": 1,
+      "topic:qcs": 1,
+      "topic:tune": 1,
+      "topic:diagnosis": 1,
+      "topic:scope": 1,
+      "topic:design": 1,
+      "topic:performance": 1,
+      "topic:storage": 1,
+      "topic:rea": 1,
+      "kind:reference": 1,
+      "kind:design": 1,
+      "kind:operation": 1,
+      "kind:calculation": 1,
+      "kind:tool_use": 1,
+      "design": 10,
+      "complex": 12,
+      "rea": 32,
+      "tool_request": 16
+    },
+    "coverage_actual": {
+      "complex": 14,
+      "design": 14,
+      "kind:calculation": 21,
+      "kind:design": 14,
+      "kind:operation": 13,
+      "kind:reference": 120,
+      "kind:tool_use": 24,
+      "rea": 56,
+      "tool_request": 24,
+      "topic:design": 14,
+      "topic:diagnosis": 5,
+      "topic:files": 19,
+      "topic:install": 28,
+      "topic:performance": 3,
+      "topic:qcs": 7,
+      "topic:rea": 56,
+      "topic:scope": 3,
+      "topic:security": 16,
+      "topic:storage": 12,
+      "topic:transport": 23,
+      "topic:tune": 6
+    },
+    "focus_concepts": [],
+    "covered_concepts": [
+      "agent.rea",
+      "agent.runtime_scope",
+      "design.authentication",
+      "design.commitments",
+      "design.experiment",
+      "design.integration",
+      "design.negotiation",
+      "design.optimization",
+      "design.recovery",
+      "durability.barriers",
+      "durability.receipts",
+      "engineering.boundary_tests",
+      "engineering.change_validation",
+      "engineering.discriminating_tests",
+      "engineering.integration_design",
+      "engineering.integration_tests",
+      "engineering.isolated_prototype",
+      "engineering.proposal_validation",
+      "engineering.protocol_qualification",
+      "engineering.source_repair",
+      "files.compression",
+      "files.generation",
+      "files.geometry",
+      "files.hashing",
+      "files.integrity",
+      "files.mutation",
+      "files.ownership",
+      "files.profiles",
+      "files.progressive",
+      "files.publication",
+      "files.qlf6",
+      "files.resume",
+      "files.verified-range",
+      "install.cli",
+      "install.components",
+      "install.dependencies",
+      "install.environment",
+      "install.identities",
+      "install.lifecycle",
+      "install.loopback",
+      "install.paths",
+      "install.plan",
+      "install.services",
+      "install.upgrade",
+      "installation.abi",
+      "installation.architecture_mismatch",
+      "installation.artifact_integrity",
+      "installation.compatible_build",
+      "installation.dependencies",
+      "installation.release_selection",
+      "installer.body_limit",
+      "installer.bounds",
+      "installer.calibration",
+      "installer.component_conflict",
+      "installer.component_dependencies",
+      "installer.components",
+      "installer.dependencies",
+      "installer.download_cache",
+      "installer.enable_vs_start",
+      "installer.identity",
+      "installer.install_only",
+      "installer.interval",
+      "installer.ipv6",
+      "installer.launchers",
+      "installer.loopback",
+      "installer.option_conflict",
+      "installer.override_precedence",
+      "installer.paths",
+      "installer.plan",
+      "installer.port",
+      "installer.privileges",
+      "installer.services",
+      "installer.state_separation",
+      "operations.diagnosis",
+      "operations.pins",
+      "operations.upgrade",
+      "performance.bdp",
+      "performance.evidence",
+      "performance.metrics",
+      "qcs.admission",
+      "qcs.body_limits",
+      "qcs.client_protocol",
+      "qcs.filesystem",
+      "qcs.protocol",
+      "qcs.protocol_mismatch",
+      "qcs.runtime",
+      "qcs.versions",
+      "rea.absence_vs_unknown",
+      "rea.adapter_contract",
+      "rea.artifact_inventory",
+      "rea.authority_scope",
+      "rea.bounded_paging",
+      "rea.bounded_retry",
+      "rea.broker_run_identity",
+      "rea.build_provenance",
+      "rea.capability_limits",
+      "rea.capture_vs_analysis_limit",
+      "rea.comparison_binding",
+      "rea.cost_control",
+      "rea.coverage_scoping",
+      "rea.declarations_vs_runtime",
+      "rea.evidence_limits",
+      "rea.evidence_reuse",
+      "rea.identity_over_labels",
+      "rea.inference_limits",
+      "rea.javascript_inventory",
+      "rea.limit_ownership",
+      "rea.pagination_coverage",
+      "rea.partial_coverage",
+      "rea.partial_evidence",
+      "rea.provenance_classes",
+      "rea.provider_failure",
+      "rea.provider_readiness",
+      "rea.resource_budgets",
+      "rea.selected_sources",
+      "rea.source_first",
+      "rea.stale_evidence",
+      "rea.static_first",
+      "rea.static_limits",
+      "rea.static_vs_execution",
+      "rea.target_architecture",
+      "rea.target_binding",
+      "rea.target_stability",
+      "rea.targeted_decompile",
+      "rea.typed_target_failure",
+      "rea.unknown_preservation",
+      "rea.untrusted_target_content",
+      "scope.boundary",
+      "scope.capabilities",
+      "scope.evidence",
+      "security.admission",
+      "security.authentication",
+      "security.binary_hardening",
+      "security.boundaries",
+      "security.budgets",
+      "security.build_hardening",
+      "security.crypto_dependencies",
+      "security.downgrade",
+      "security.encrypted_traffic",
+      "security.evidence",
+      "security.hybrid",
+      "security.identity_continuity",
+      "security.invariant_review",
+      "security.key_material",
+      "security.lanes",
+      "security.metadata",
+      "security.nonces",
+      "security.ownership",
+      "security.record_budget",
+      "security.replay",
+      "security.secret_handling",
+      "security.secrets",
+      "security.suite-policy",
+      "security.suite_policy",
+      "security.validation",
+      "storage.admission",
+      "storage.geometry",
+      "storage.publication",
+      "storage.quota",
+      "storage.receipts",
+      "storage.reuse_prefix",
+      "storage.rotation_ownership",
+      "storage.verified_read",
+      "transport.ack",
+      "transport.application_credit",
+      "transport.congestion",
+      "transport.credit",
+      "transport.deadlines",
+      "transport.direct",
+      "transport.establishment",
+      "transport.event-pump",
+      "transport.event_pump",
+      "transport.geometry",
+      "transport.half-close",
+      "transport.layers",
+      "transport.memory",
+      "transport.migration",
+      "transport.multipath",
+      "transport.ownership",
+      "transport.priority",
+      "transport.reconnect",
+      "transport.recovery",
+      "transport.rtt",
+      "transport.stream_lifetime",
+      "transport.streams",
+      "tuning.hardware",
+      "tuning.measurement",
+      "tuning.scope"
+    ],
+    "uncovered_concepts": [],
+    "excluded": [
+      {
+        "id": "ziggy-w-004",
+        "tokens": 336,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-007",
+        "tokens": 326,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-009",
+        "tokens": 350,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-010",
+        "tokens": 343,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-016",
+        "tokens": 349,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-019",
+        "tokens": 440,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-021",
+        "tokens": 445,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-022",
+        "tokens": 446,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-024",
+        "tokens": 438,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-025",
+        "tokens": 443,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-028",
+        "tokens": 368,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-029",
+        "tokens": 374,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-031",
+        "tokens": 373,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-036",
+        "tokens": 418,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-039",
+        "tokens": 373,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-040",
+        "tokens": 368,
+        "reason": "family_cap_after_concept_coverage"
+      },
+      {
+        "id": "ziggy-w-042",
+        "tokens": 421,
+        "reason": "family_cap_after_concept_coverage"
+      }
+    ]
+  },
+  "pipeline_fingerprints": {
+    "training/prepare.py": "9a4fd8f0bf7343635b43fba26dc1f0eadedb8ef34d55b48990c72850ebfe0b4e",
+    "training/optimize.py": "cd3064f439bd437f5edded0e0da09b7a96b45c375de75d8a0288f04ba73e4530",
+    "training/tokenization.py": "9273a845e9e3d1d0008529de876def79a823e0ecfae5e89a414f27e3a720c16c",
+    "training/witnesses.py": "17f61ea76e93e4e1402add784d8cadfe7a7eba38e0949b8fa268582ee30822ff",
+    "training/selection.json": "0764c7882e7feda5b2d1240c5fc7143c02c626e9d181ccb037c950fff1b33a2e",
+    "training/requirements-tokenizer.txt": "f9e591f235b249333cf9ab370c4fd47559a17943ef5acfdc1f1e910756e1431d",
+    "training/source_review.json": "eb4227c4fa18d2ac5b5e352a969c521dd5165565ac8c4e35353f2b6cd6306553",
+    "training/rea_review.json": "1e04867ff6936ef82d236edc07abe6b310f937a3d746ecdb7aa36a8157822d8d",
+    "training/rea_live_verification.json": "9e8dadb25004f1a8e955373362023cfd1b428e87dd51f28855ccbb933d886970",
+    "qlcore/installer.py": "fe29108b841e319a623c12ed444cd628d202d0c553bd4e056f7a96ae0ae60f76",
+    "qlcore/deployment.py": "1877fe0789d83e4d1d54c73f6d398a39b1cae5bcf63e2d55b663080ce3bf332f",
+    "qlcore/rea.py": "a212cf9f956203ddf220829e1b4531795fce235e2f0a8a534da6532a5020194b"
+  },
+  "tokens": {
+    "all_candidates": 79507,
+    "selected_input": 72896,
+    "selected_prompt": 56005,
+    "selected_supervised_answer_and_eos": 16891,
+    "max_selected_sequence": 734,
+    "max_allowed_sequence": 4096,
+    "silent_truncation": false
+  },
+  "padding": {
+    "batch_size": 4,
+    "pad_to_multiple_of": 8,
+    "seed": 1729,
+    "nonpadding_tokens": 72896,
+    "random_batch_padded_tokens": 88448,
+    "length_bucket_padded_tokens": 74144,
+    "saved_padding_tokens": 14304,
+    "bucket_padding_fraction": 0.01683211048769961,
+    "is_measured_gpu_speedup": false,
+    "note": "Arithmetic for independent padded sequences. A trainer must honor batches, attention masks and -100 label padding. No cross-example packing."
+  },
+  "cost": {
+    "epochs": 1,
+    "nonpadding_input_token_exposures": 72896,
+    "estimated_cost_usd": null,
+    "note": "Measure full-input nonpadding training tokens/sec on the actual model, GPU, precision, batch policy and optimizer before pricing. Prompt loss masking does not remove prompt compute."
+  },
+  "evaluation": {
+    "included_in_supervised_export": false,
+    "dev_rows": 19,
+    "public_challenge_rows": 28,
+    "public_regression_rows": 18,
+    "private_holdout": "not provided; create independently and withhold from training/teacher prompts"
+  }
+}

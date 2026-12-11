@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "model_name": "Ziggy",
+  "scope": "Assistant source review of the authored Quantum Leap-only curriculum; not independent external audit, measured model capability, or runtime execution.",
+  "pinned_versions": {
+    "Quantum-Leap": "6.2.3 / 151ffb7e9549465cb1704d0283c59fc696da2432",
+    "Quantum-Leap-Core": "0.2.0 / a980f84951ac36a77bcc5499b293c202c88ac25e",
+    "QLHttp-Server": "QCS 0.1.0 / c3838ea62d0f3642cfe9ff73e8a21f2b417abe12"
+  },
+  "training_rows": 102,
+  "existing_rows_reviewed": 78,
+  "added_rows": 24,
+  "design_rows": 14,
+  "family_count": 92,
+  "method": "Read exact pinned passages, repair factual scope and causal omissions, map each row to real source line spans, group related scenarios under shared families, and label proposals separately from shipped behavior. Source file hashes/line counts are in source_lock.json. Metadata is provenance only and should not be included in assistant target text.",
+  "material_corrections": [
+    {
+      "ids": [
+        "ql-train-043"
+      ],
+      "change": "QLF6 retirement requires BOTH matching StreamReset AND QUIESCED; a reset alone cannot reassign stale work."
+    },
+    {
+      "ids": [
+        "ql-train-048",
+        "ql-train-049",
+        "ql-train-050",
+        "ql-train-052",
+        "ql-train-055"
+      ],
+      "change": "Bind release-dependent assertions to Core 0.2.0 / pinned QCS 0.1.0; newer standalone releases require their own evidence."
+    },
+    {
+      "ids": [
+        "ql-train-011"
+      ],
+      "change": "Clarify that within-plan overlap checks do not inventory every other installation."
+    },
+    {
+      "ids": [
+        "ql-train-013"
+      ],
+      "change": "Persisted service unit definitions reject changed interval/ExecStart; foreground interval does not edit existing service."
+    },
+    {
+      "ids": [
+        "ql-train-039",
+        "ql-train-044"
+      ],
+      "change": "Spell out durable publication order and distinguish stat checks from content immutability."
+    },
+    {
+      "ids": [
+        "ql-train-056"
+      ],
+      "change": "Expose credit-bound arithmetic and once-per-RTT assumption; do not label analytical bound a benchmark."
+    },
+    {
+      "ids": [
+        "ql-train-066",
+        "ql-train-067",
+        "ql-train-068",
+        "ql-train-069",
+        "ql-train-070",
+        "ql-train-071",
+        "ql-train-072",
+        "ql-train-073",
+        "ql-train-074",
+        "ql-train-075",
+        "ql-train-076",
+        "ql-train-077",
+        "ql-train-078"
+      ],
+      "change": "Keep new designs explicit proposals; add causality, invariants, failure tests and relevant cost/measurement limits. No fabricated validation."
+    },
+    {
+      "ids": [
+        "ql-train-003",
+        "ql-train-063",
+        "ql-train-093"
+      ],
+      "change": "Use Ziggy as specialist identity while distinguishing the existing deterministic qlagent CLI."
+    },
+    {
+      "ids": [
+        "ql-train-066",
+        "ql-train-067",
+        "ql-train-069",
+        "ql-train-070",
+        "ql-train-071",
+        "ql-train-074",
+        "ql-train-075",
+        "ql-train-077"
+      ],
+      "change": "Expanded high-value design sketches into worked engineering solutions. Adaptive credit reserves monotonic grants; speculative probes separately charge attempts; model loaders pin verified backing blocks; migration preserves nonce lifetime; first PMTU design freezes association geometry to avoid illegal outstanding-record resegmentation."
+    }
+  ],
+  "remaining_limits": [
+    "Review is by an assistant; no independent human engineering approval is implied.",
+    "Referenced designs need prototypes and failure/compatibility tests before becoming training evidence of implemented capabilities.",
+    "Primitive concepts intentionally recur; family labels record scenario lineage and do not establish semantic independence by themselves.",
+    "The source corpus covers the pinned release scope, not every file, test or later ecosystem revision.",
+    "No generic external cybersecurity/competitive-coding data were imported.",
+    "These source-reviewed rows are separate from executable exercises; none claim runtime witness execution."
+  ],
+  "exclusions": [
+    "Private keys, credentials, production data and unrelated knowledge.",
+    "Full copyrighted external corpora or generic competitive-programming examples.",
+    "Unverified performance claims or predictions of trained model accuracy."
+  ],
+  "worked_design_examples": {
+    "ids": [
+      "ql-train-066",
+      "ql-train-067",
+      "ql-train-069",
+      "ql-train-070",
+      "ql-train-071",
+      "ql-train-074",
+      "ql-train-075",
+      "ql-train-077"
+    ],
+    "count": 8,
+    "intent": "Teach complete mechanisms and failure oracles where a short sketch would omit necessary implementation reasoning. No artificial response-length ceiling.",
+    "status": "Design-reviewed proposals, not implemented or experimentally validated.",
+    "contains": [
+      "Explicit proposed state transitions and pseudocode",
+      "Monotonic resource/nonce ownership constraints",
+      "Compatibility and bounded recovery",
+      "Concrete falsifying tests and measurement criteria"
+    ]
+  },
+  "source_count": 13,
+  "implementation_source_note": "session_code locks the exact Python QLS6 implementation where implementation-specific constants must be distinguished from the shared wire contract."
+}

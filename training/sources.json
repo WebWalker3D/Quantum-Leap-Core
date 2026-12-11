@@ -3,6 +3,7 @@
   "install": "https://github.com/WebWalker3D/Quantum-Leap-Core/blob/a980f84951ac36a77bcc5499b293c202c88ac25e/README.md",
   "installer": "https://github.com/WebWalker3D/Quantum-Leap-Core/blob/a980f84951ac36a77bcc5499b293c202c88ac25e/qlcore/installer.py",
   "session": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/SESSION_V6.md",
+  "session_code": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/quantum_leap/session.py",
   "tools": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/TOOLS_6_2.md",
   "file7": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/FILE_V7.md",
   "file6": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/FILE_V6.md",
@@ -10,5 +11,13 @@
   "security": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/SECURITY.md",
   "formal": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/audits/V6_2_3_VALIDATION.md",
   "qcs": "https://github.com/WebWalker3D/QLHttp-Server/blob/c3838ea62d0f3642cfe9ff73e8a21f2b417abe12/README.md",
-  "qcssec": "https://github.com/WebWalker3D/QLHttp-Server/blob/c3838ea62d0f3642cfe9ff73e8a21f2b417abe12/docs/SECURITY.md"
+  "qcssec": "https://github.com/WebWalker3D/QLHttp-Server/blob/c3838ea62d0f3642cfe9ff73e8a21f2b417abe12/docs/SECURITY.md",
+  "rea_readme": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/README.md",
+  "rea_cli": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/getting-started/cli.md",
+  "rea_contracts": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/reference/mcp-contracts.md",
+  "rea_limits": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/reference/limits-and-recovery.md",
+  "rea_failures": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/reference/target-failures.md",
+  "rea_rust": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/rust-binaries.md",
+  "rea_elf_deps": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/elf-dependencies.md",
+  "rea_hardening": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/binary-hardening.md"
 }

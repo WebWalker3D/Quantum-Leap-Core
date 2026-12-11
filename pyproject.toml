@@ -25,6 +25,7 @@ classifiers = ["Development Status :: 2 - Pre-Alpha", "Operating System :: POSIX
 [project.scripts]
 qlcore = "qlcore.__main__:main"
 qlagent = "qlcore.__main__:agent_entry"
+qlrea = "qlcore.rea:main"
 
 [tool.setuptools]
 packages = ["qlcore"]

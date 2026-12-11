@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "model_name": "Ziggy",
+  "base_model": "Qwen/Qwen3-1.7B",
+  "status": "curated pilot; no model trained or qualified",
+  "splits": {
+    "train": ["data/train.jsonl", "data/verified_train.jsonl", "data/rea_train.jsonl"],
+    "dev": ["data/verified_dev.jsonl", "data/architecture_dev.jsonl", "data/rea_dev.jsonl"],
+    "challenge": ["data/verified_challenge.jsonl", "data/architecture_challenge.jsonl", "data/rea_challenge.jsonl"],
+    "regression": ["data/regression.jsonl"]
+  },
+  "split_policy": "Group by scenario/template ancestry before writing variants. Shared engineering primitives are intentional; all evaluation files here are public. Regression cases reuse taught solutions and are never evidence of unseen generalization. A private final qualification set must be created and withheld separately.",
+  "external_training_datasets": []
+}

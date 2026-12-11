@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "model_name": "Ziggy",
+  "scope": "Executed optional local REA bridge verification on an authored synthetic Quantum Leap fixture. No model capability or production bug claim.",
+  "published_package": {
+    "name": "rea-agents",
+    "version": "7.0.0",
+    "registry_tarball": "https://registry.npmjs.org/rea-agents/-/rea-agents-7.0.0.tgz",
+    "npm_integrity": "sha512-aIQx6EVG94lYF0B6CR9LZY0Su+rfhekljIgEdCrAvB/YwIeL9heJYgDDXvKn/2XIbuggNLAs512JmWmAodGMng==",
+    "package_json_sha256": "ba1f9440e3f1b4e4fa8b8ba3b88725e7e7bc512cf825026ead9e244c9259abaf",
+    "launcher_sha256": "a7fd6fa0e516dff67d89da4278a90604bc82945d9946f3a2d63eff4c6a71ccef"
+  },
+  "inspected_source": {
+    "repository": "https://github.com/morluto/rea",
+    "commit": "6708132bc00a81f2a297bfe48a2b9da926995577",
+    "note": "Source inspection reference, not an assertion that the published tarball exactly matches this commit. The npm package supplied no gitHead."
+  },
+  "runtime": {
+    "node": "24.22.3",
+    "npm": "11.21.3",
+    "platform": "linux",
+    "architecture": "x86_64"
+  },
+  "installation": {
+    "isolated_prefix": true,
+    "lifecycle_scripts_executed": false,
+    "optional_dependencies_requested": false,
+    "provider_installation": false,
+    "agent_registration_changed": false
+  },
+  "fixture": {
+    "path": "tests/fixtures/rea",
+    "classification": "synthetic authored test; not production Quantum Leap or QCS",
+    "files_sha256": {
+      "tests/fixtures/rea/README.md": "7d9a0372debc2a19ad634ae2381590538893a2f065e746f4c14d6e1c2da7ed2c",
+      "tests/fixtures/rea/package.json": "65d3858759d07dd77269e5964558e592581fa00f51a30c39646b24e30f5e56e6",
+      "tests/fixtures/rea/quantum-leap-client.js": "b19c81242c7b8976817aa399f2bdc73eb90cf305327c35eeda345ab209298268"
+    },
+    "target_executed": false,
+    "known_fault": "Under an illustrative aggregate outstanding-credit contract, the nextBytes-only predicate neglects outstandingBytes. The bridge test checks static observations, not automatic fault diagnosis."
+  },
+  "live_checks": [
+    {
+      "check": "rea --version",
+      "exit_code": 0,
+      "observed": "7.0.0"
+    },
+    {
+      "check": "bridge inspect_artifact",
+      "status": "ok",
+      "exit_code": 0,
+      "capture_complete": true,
+      "target_unchanged": true,
+      "retained_evidence_bytes": 15483,
+      "retained_evidence_sha256": "f208396593f9862308427b06dd457e99b4d9be30525e99304f64bf072dff3019"
+    },
+    {
+      "check": "bridge analyze_javascript",
+      "status": "ok",
+      "exit_code": 0,
+      "capture_complete": true,
+      "target_unchanged": true,
+      "retained_evidence_bytes": 69620,
+      "retained_evidence_sha256": "00267720edb8c2c32a90630a3214579668f7224616acfb26727d4398e6ea8979",
+      "observations": [
+        {
+          "observation": "credit_literal",
+          "kind": "literal",
+          "label": "262144",
+          "properties": {
+            "value": 262144
+          },
+          "source": "quantum-leap-client.js",
+          "source_sha256": "b19c81242c7b8976817aa399f2bdc73eb90cf305327c35eeda345ab209298268",
+          "source_range": {
+            "end": {
+              "column": 22,
+              "line": 5
+            },
+            "start": {
+              "column": 6,
+              "line": 5
+            }
+          }
+        },
+        {
+          "observation": "admission_function",
+          "kind": "function",
+          "label": "canSendQLBytes",
+          "properties": {
+            "name": "canSendQLBytes"
+          },
+          "source": "quantum-leap-client.js",
+          "source_sha256": "b19c81242c7b8976817aa399f2bdc73eb90cf305327c35eeda345ab209298268",
+          "source_range": {
+            "end": {
+              "column": 1,
+              "line": 8
+            },
+            "start": {
+              "column": 0,
+              "line": 6
+            }
+          }
+        },
+        {
+          "observation": "comparison",
+          "kind": "expression",
+          "label": "<=",
+          "properties": {
+            "operator": "<="
+          },
+          "source": "quantum-leap-client.js",
+          "source_sha256": "b19c81242c7b8976817aa399f2bdc73eb90cf305327c35eeda345ab209298268",
+          "source_range": {
+            "end": {
+              "column": 38,
+              "line": 7
+            },
+            "start": {
+              "column": 9,
+              "line": 7
+            }
+          }
+        }
+      ],
+      "semantic_unknown_count": 5
+    },
+    {
+      "check": "bridge evidence_read",
+      "status": "evidence_page",
+      "requested_bytes": 1024,
+      "returned_bytes": 1024,
+      "whole_file_in_page": false,
+      "sha256_matches_retained_file": true
+    },
+    {
+      "check": "bridge doctor",
+      "status": "tool_failed",
+      "exit_code": 1,
+      "capture_complete": true,
+      "observed": "Optional analysis engines and agent registration were not configured. Static artifact and JavaScript workflows still succeeded; no setup was run."
+    }
+  ],
+  "live_test": {
+    "path": "tests/test_rea_live.py",
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "command": "REA_COMMAND=/absolute/path/to/rea python -m unittest discover -s tests -p test_rea_live.py -v",
+    "default_without_explicit_command": "five tests skip; no automatic installation"
+  },
+  "additional_public_cli_checks": {
+    "target": "Separately compiled synthetic Rust ELF fixture; never executed and not a production Quantum Leap binary",
+    "operations": [
+      {
+        "name": "inspect-elf-dependencies",
+        "exit_code": 0
+      },
+      {
+        "name": "inspect-rust-binary",
+        "exit_code": 0
+      },
+      {
+        "name": "inspect-binary-hardening",
+        "exit_code": 0
+      }
+    ],
+    "scope": "Provider-free parsing only. Absent cargo-auditable metadata and unknown hardening properties remain unknown; native decompilation was not tested."
+  },
+  "limitations": [
+    "Static syntax and dependency/header observations do not establish runtime behavior, exploitability, or an automatic bug diagnosis.",
+    "Provider-backed native decompilation was not exercised; no Hopper, Ghidra, IDA, or other provider was installed.",
+    "Capture completeness is distinct from analysis coverage; REA reports semantic unknowns and explicit limitations.",
+    "Raw capture digests identify this observed run and include run-specific paths; reruns may differ while the fixture observations remain reproducible.",
+    "The fixture does not prove trained Ziggy can use REA correctly. No weights were downloaded or trained."
+  ]
+}

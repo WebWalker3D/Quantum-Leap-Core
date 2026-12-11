@@ -1,0 +1,7 @@
+{
+  "name": "quantum-leap-rea-verification-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "license": "CPAL-1.0",
+  "main": "quantum-leap-client.js"
+}

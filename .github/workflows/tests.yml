@@ -33,6 +33,7 @@ jobs:
           ql --version
           qcs --version
           qlagent --help
+          qlrea --help
       - name: Unit and live QCS tests
         run: |
           python -m unittest discover -s tests -v
@@ -91,3 +92,35 @@ jobs:
           "$work/qcs runtime/bin/qlcore" tune
           "$work/qcs runtime/bin/qlcore" fetch / > "$work/dashboard.html"
           grep -F 'effective_probe_buffer' "$work/dashboard.html"
+
+  ziggy-tokenizer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU-only tokenizer dependencies
+        run: python -m pip install -r training/requirements-tokenizer.txt
+      - name: Build exact-token Ziggy packet
+        run: |
+          python training/optimize.py --cache-dir "$RUNNER_TEMP/ziggy-tokenizer" --output "$RUNNER_TEMP/ziggy-pilot"
+      - name: Validate labels, leakage and budget behavior with real tokenizer
+        run: |
+          ZIGGY_TOKENIZER_DIR="$RUNNER_TEMP/ziggy-tokenizer" python -m unittest discover -s tests -p 'test_training*.py' -v
+
+  rea-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.3"
+      - name: Install isolated pinned REA without setup or optional providers
+        run: npm install --prefix "$RUNNER_TEMP/rea" --ignore-scripts --omit=optional --no-audit --no-fund rea-agents@7.0.0
+      - name: Exercise real local REA bridge and boundary cases
+        run: |
+          REA_COMMAND="$RUNNER_TEMP/rea/node_modules/.bin/rea" python -m unittest discover -s tests -p 'test_rea*.py' -v

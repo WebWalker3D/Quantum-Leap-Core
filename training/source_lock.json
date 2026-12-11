@@ -1,0 +1,107 @@
+{
+  "core": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap-Core/blob/a980f84951ac36a77bcc5499b293c202c88ac25e/qlcore/__main__.py",
+    "sha256": "e3a493afb1b40b359894cb4d3874f04d3d23dd3942baa3dae3ee312fea42e1f6",
+    "lines": 535
+  },
+  "install": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap-Core/blob/a980f84951ac36a77bcc5499b293c202c88ac25e/README.md",
+    "sha256": "aec7d3f2a9e7362f4c6345bfcac13c8b1fe5b4f7fc2516ed23f96eb547f85386",
+    "lines": 298
+  },
+  "installer": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap-Core/blob/a980f84951ac36a77bcc5499b293c202c88ac25e/qlcore/installer.py",
+    "sha256": "fe29108b841e319a623c12ed444cd628d202d0c553bd4e056f7a96ae0ae60f76",
+    "lines": 348
+  },
+  "session": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/SESSION_V6.md",
+    "sha256": "394c726f4aadec9001b1376650fdeb44a16421429cf9f96b1f94488caf50a3c6",
+    "lines": 269
+  },
+  "tools": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/TOOLS_6_2.md",
+    "sha256": "b9b3922f86d16f2e32f57ccabd7842dbb483881f566e22de766743d9bab72935",
+    "lines": 327
+  },
+  "file7": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/FILE_V7.md",
+    "sha256": "ae48d831a3534ab596fa421b901af9894caf34c355c54db06458ecd52cd49922",
+    "lines": 304
+  },
+  "file6": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/FILE_V6.md",
+    "sha256": "fea1111409cb58dd857fbaaf871071f6bddcda8ea5225715007b704b54e8a576",
+    "lines": 322
+  },
+  "hybrid": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/HYBRID_HANDSHAKE_DRAFT.md",
+    "sha256": "46af0a4bf3a4e53569783e203788231924a378659fb4f5f26e59a82354e55a39",
+    "lines": 502
+  },
+  "security": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/SECURITY.md",
+    "sha256": "a5613c21cbba2b82f72b0ffe430666ff46011a77e3bc5ca00a037b2efc3c7a6e",
+    "lines": 594
+  },
+  "formal": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/docs/audits/V6_2_3_VALIDATION.md",
+    "sha256": "8d121bf2ed107e1764329ae4238ad6d2b19fffbdfceceae4a2c124aca2bb33c0",
+    "lines": 90
+  },
+  "qcs": {
+    "url": "https://github.com/WebWalker3D/QLHttp-Server/blob/c3838ea62d0f3642cfe9ff73e8a21f2b417abe12/README.md",
+    "sha256": "8161ae4e83aa87b58008a1fb787e1c960c22a651a70090535075cb9b862cbae3",
+    "lines": 133
+  },
+  "qcssec": {
+    "url": "https://github.com/WebWalker3D/QLHttp-Server/blob/c3838ea62d0f3642cfe9ff73e8a21f2b417abe12/docs/SECURITY.md",
+    "sha256": "659ab1829dbb900becc59cf10f1ee66b32d89ae4e8a2898630bd7e327a34aa79",
+    "lines": 14
+  },
+  "session_code": {
+    "url": "https://github.com/WebWalker3D/Quantum-Leap/blob/151ffb7e9549465cb1704d0283c59fc696da2432/quantum_leap/session.py",
+    "sha256": "dabd9b5a7c898d2f4cddcd2b9168bfdda20a28274b8aae33ca0d38bc667f1a2a",
+    "lines": 1139
+  },
+  "rea_readme": {
+    "url": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/README.md",
+    "sha256": "d55c16ac15f80966c5e4d1d04529d772e38e62ec4755bd68f66e4734aab77937",
+    "lines": 239
+  },
+  "rea_cli": {
+    "url": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/getting-started/cli.md",
+    "sha256": "278196e3be66d1d8b1e8bdbdcbae30664dc3100f734ba49800c92ded0da29144",
+    "lines": 2173
+  },
+  "rea_contracts": {
+    "url": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/reference/mcp-contracts.md",
+    "sha256": "61e2584239e89ff5cd2813a34ff6bd732f53d750ebef4325f51fb033e50d9884",
+    "lines": 2859
+  },
+  "rea_limits": {
+    "url": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/reference/limits-and-recovery.md",
+    "sha256": "3fedaf04c6b8e80e9b3ae5ca022a618ce06cc157167879383eedf5323c974038",
+    "lines": 977
+  },
+  "rea_failures": {
+    "url": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/reference/target-failures.md",
+    "sha256": "7a52fb367ba09e674ed128e636d4e07c86003f601ae30e57a4818b094c207c9b",
+    "lines": 80
+  },
+  "rea_rust": {
+    "url": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/rust-binaries.md",
+    "sha256": "a459afa23ca4eb0ee8f626932f23bda277582833ab6ad91e26c89906f3c7ccc4",
+    "lines": 276
+  },
+  "rea_elf_deps": {
+    "url": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/elf-dependencies.md",
+    "sha256": "6212f50767bce2b50372c5d725202c9e3882e17e3d9d3f4ee14e9e726f9b93e8",
+    "lines": 127
+  },
+  "rea_hardening": {
+    "url": "https://github.com/morluto/rea/blob/6708132bc00a81f2a297bfe48a2b9da926995577/docs/binary-hardening.md",
+    "sha256": "726aa28f175bd6031dbda79b71095661b8f8dccb62d64b2fd694cf33f6155151",
+    "lines": 64
+  }
+}

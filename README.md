@@ -276,9 +276,13 @@ python -m unittest discover -s tests -v
 
 Tests cover installation plans, component dependency rules, custom service units, bounded calibration, atomic publication, private state, persistent identities and actual local QCS transfer over suite 2. CI exercises clean component-selective installations as well as installer syntax. No WAN performance claims are made.
 
-## QLAgent specialist model
+## Ziggy: the Quantum Leap specialist
 
-See the [Qwen3-1.7B specialist curriculum](training/README.md). The deterministic calibration service remains separate. No trained model is bundled yet.
+**Ziggy** is the developing Quantum Leap specialist based on **Qwen3-1.7B**. Its [curated training program](training/README.md) teaches installation, diagnosis, optimization and new engineering designs through Quantum Leap material. It includes versioned source evidence, executable installer/arithmetic exercises, worked designs, and REA investigations with separate evaluation cases.
+
+The preparation tools select examples within an exact token budget, retain complex worked solutions, limit redundant variants, and prepare assistant-only labels and length-aware batches. See the curriculum for CPU-only build commands and the measured preparation report.
+
+[REA access](docs/REA.md) is optional and configurable. The `qlrea` bridge provides bounded local inspections and retained evidence for a future Ziggy host. The existing `qlagent` command remains the deterministic calibration service. No trained Ziggy model is bundled, downloaded or activated by the installer.
 
 ## Roadmap
 
